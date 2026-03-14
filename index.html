@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>IP Subnet Calculator</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>IP Subnet Calculator</h1>
+
+      <p class="desc">
+        Calculate IPv4 subnet details including network address, broadcast
+        address, usable host range, subnet mask, and CIDR notation.
+      </p>
+
+      <div class="card">
+        <h2>IPv4 Subnet Calculator</h2>
+
+        <div class="form-row">
+          <label>Subnet</label>
+          <select id="cidr"></select>
+        </div>
+
+        <div class="form-row">
+          <label>IP Address</label>
+          <input type="text" id="ip" value="192.168.1.1" />
+        </div>
+
+        <button onclick="calculate()">Calculate</button>
+      </div>
+
+      <h2 class="result-title">Result</h2>
+
+      <table class="result-table">
+        <tr>
+          <td>IP Address</td>
+          <td id="ipOut"></td>
+        </tr>
+        <tr>
+          <td>Network Address</td>
+          <td id="network"></td>
+        </tr>
+        <tr>
+          <td>Usable Host Range</td>
+          <td id="range"></td>
+        </tr>
+        <tr>
+          <td>Broadcast Address</td>
+          <td id="broadcast"></td>
+        </tr>
+        <tr>
+          <td>Total Number of Hosts</td>
+          <td id="total"></td>
+        </tr>
+        <tr>
+          <td>Number of Usable Hosts</td>
+          <td id="usable"></td>
+        </tr>
+        <tr>
+          <td>Subnet Mask</td>
+          <td id="mask"></td>
+        </tr>
+        <tr>
+          <td>Wildcard Mask</td>
+          <td id="wildcard"></td>
+        </tr>
+        <tr>
+          <td>Binary Subnet Mask</td>
+          <td id="binary"></td>
+        </tr>
+        <tr>
+          <td>CIDR Notation</td>
+          <td id="cidrOut"></td>
+        </tr>
+        <tr>
+          <td>IP Class</td>
+          <td id="classOut"></td>
+        </tr>
+        <tr>
+          <td>IP Type</td>
+          <td id="type"></td>
+        </tr>
+      </table>
+
+      <h2 class="subnet-title">Subnet List</h2>
+
+      <h3 id="subnetTitle"></h3>
+
+      <table id="subnetTable">
+        <thead>
+          <tr>
+            <th>Network Address</th>
+            <th>Usable Host Range</th>
+            <th>Broadcast Address</th>
+          </tr>
+        </thead>
+
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

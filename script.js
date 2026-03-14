@@ -1,0 +1,146 @@
+function ipToInt(ip) {
+  let p = ip.split(".").map(Number);
+
+  return (
+    ((p[0] << 24) >>> 0) + ((p[1] << 16) >>> 0) + ((p[2] << 8) >>> 0) + p[3]
+  );
+}
+
+function intToIp(int) {
+  return [
+    (int >>> 24) & 255,
+    (int >>> 16) & 255,
+    (int >>> 8) & 255,
+    int & 255,
+  ].join(".");
+}
+
+function maskFromCIDR(cidr) {
+  return cidr === 0 ? 0 : ~((1 << (32 - cidr)) - 1) >>> 0;
+}
+
+function binaryMask(mask) {
+  return intToIp(mask)
+    .split(".")
+    .map((x) => Number(x).toString(2).padStart(8, "0"))
+    .join(".");
+}
+
+function ipClass(ip) {
+  let first = parseInt(ip.split(".")[0]);
+
+  if (first <= 127) return "A";
+  if (first <= 191) return "B";
+  if (first <= 223) return "C";
+
+  return "Other";
+}
+
+function ipType(ip) {
+  let p = ip.split(".").map(Number);
+
+  if (p[0] === 10) return "Private";
+  if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return "Private";
+  if (p[0] === 192 && p[1] === 168) return "Private";
+
+  return "Public";
+}
+
+function calculate() {
+  let ip = document.getElementById("ip").value.trim();
+
+  if (ip === "") ip = "192.168.1.1";
+
+  let cidr = parseInt(document.getElementById("cidr").value);
+
+  let ipInt = ipToInt(ip);
+
+  let mask = maskFromCIDR(cidr);
+
+  let network = ipInt & mask;
+
+  let broadcast = network | (~mask >>> 0);
+
+  let first = network + 1;
+  let last = broadcast - 1;
+
+  let total = Math.pow(2, 32 - cidr);
+  let usable = total - 2;
+
+  document.getElementById("ipOut").innerText = ip;
+  document.getElementById("network").innerText = intToIp(network);
+  document.getElementById("broadcast").innerText = intToIp(broadcast);
+  document.getElementById("range").innerText =
+    intToIp(first) + " - " + intToIp(last);
+  document.getElementById("total").innerText = total;
+  document.getElementById("usable").innerText = usable;
+  document.getElementById("mask").innerText = intToIp(mask);
+  document.getElementById("wildcard").innerText = intToIp(~mask >>> 0);
+  document.getElementById("binary").innerText = binaryMask(mask);
+  document.getElementById("cidrOut").innerText = "/" + cidr;
+  document.getElementById("classOut").innerText = ipClass(ip);
+  document.getElementById("type").innerText = ipType(ip);
+
+  generateSubnets(network, cidr, ip);
+}
+
+function generateSubnets(network, cidr, ip) {
+  let tbody = document.querySelector("#subnetTable tbody");
+  tbody.innerHTML = "";
+
+  let parentCIDR;
+
+  if (cidr >= 24) parentCIDR = 24;
+  else if (cidr >= 16) parentCIDR = 16;
+  else parentCIDR = 8;
+
+  let parentMask = maskFromCIDR(parentCIDR);
+  let parentNetwork = network & parentMask;
+
+  let blockSize = Math.pow(2, 32 - cidr);
+  let parentSize = Math.pow(2, 32 - parentCIDR);
+
+  let totalSubnets = parentSize / blockSize;
+
+  let ipParts = ip.split(".");
+
+  document.getElementById("subnetTitle").innerText =
+    `All ${totalSubnets} of the Possible /${cidr} Networks for ${ipParts[0]}.${ipParts[1]}.*.*`;
+
+  for (let i = 0; i < totalSubnets; i++) {
+    let net = parentNetwork + i * blockSize;
+    let broad = net + blockSize - 1;
+
+    let first = net + 1;
+    let last = broad - 1;
+
+    let row = `
+<tr>
+<td>${intToIp(net)}</td>
+<td>${intToIp(first)} - ${intToIp(last)}</td>
+<td>${intToIp(broad)}</td>
+</tr>
+`;
+
+    tbody.innerHTML += row;
+  }
+}
+
+function populateCIDR() {
+  let select = document.getElementById("cidr");
+
+  for (let i = 32; i >= 1; i--) {
+    let mask = intToIp(maskFromCIDR(i));
+
+    let option = document.createElement("option");
+
+    option.value = i;
+    option.textContent = mask + " /" + i;
+
+    select.appendChild(option);
+  }
+
+  select.value = 24;
+}
+
+populateCIDR();
