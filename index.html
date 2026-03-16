@@ -1,18 +1,73 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>IP Subnet Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>CIDR Calculator – IPv4 Subnet Calculator Online</title>
+
+    <meta
+      name="description"
+      content="Free CIDR calculator and IPv4 subnet calculator. Calculate network address, broadcast address, host range, subnet mask, CIDR notation, IP class and subnet details instantly."
+    />
+
+    <meta
+      name="keywords"
+      content="CIDR calculator, subnet calculator, IPv4 subnet calculator, IP subnet calculator, CIDR subnet tool, network calculator"
+    />
+
+    <meta name="author" content="Uday Upadhyay" />
+
+    <meta name="robots" content="index, follow" />
+
+    <link rel="canonical" href="https://cidr.ritikaa.in" />
+
     <link rel="stylesheet" href="style.css" />
+
+    <!-- Open Graph -->
+
+    <meta
+      property="og:title"
+      content="CIDR Calculator – IPv4 Subnet Calculator"
+    />
+    <meta
+      property="og:description"
+      content="Calculate subnet details, network address, broadcast address and host range using this free CIDR calculator."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://cidr.ritikaa.in" />
+
+    <!-- Structured Data -->
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CIDR Calculator",
+        "url": "https://cidr.ritikaa.in",
+        "description": "Online CIDR and IPv4 subnet calculator that calculates network address, broadcast address, host range and subnet details.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "author": {
+          "@type": "Person",
+          "name": "Uday Upadhyay"
+        }
+      }
+    </script>
   </head>
 
   <body>
     <div class="container">
-      <h1>IP Subnet Calculator</h1>
+      <h1>CIDR Calculator – IPv4 Subnet Calculator</h1>
 
       <p class="desc">
-        Calculate IPv4 subnet details including network address, broadcast
-        address, usable host range, subnet mask, and CIDR notation.
+        This calculator provides detailed information about Internet Protocol
+        version 4 (IPv4) subnets. It calculates network address, broadcast
+        address, usable host range, subnet mask, wildcard mask, CIDR notation,
+        IP class, and IP type. It also displays additional representations of
+        the address such as binary format, integer ID, hexadecimal ID, reverse
+        DNS notation (in-addr.arpa), IPv4-mapped IPv6 address, and the
+        corresponding 6to4 prefix.
       </p>
 
       <div class="card">
@@ -28,77 +83,159 @@
           <input type="text" id="ip" value="192.168.1.1" />
         </div>
 
-        <button onclick="calculate()">Calculate</button>
+        <button id="calculateBtn">Calculate</button>
+
+        <p id="error" class="error"></p>
       </div>
 
-      <h2 class="result-title">Result</h2>
+      <div id="resultSection">
+        <h2 class="result-title">Result</h2>
 
-      <table class="result-table">
-        <tr>
-          <td>IP Address</td>
-          <td id="ipOut"></td>
-        </tr>
-        <tr>
-          <td>Network Address</td>
-          <td id="network"></td>
-        </tr>
-        <tr>
-          <td>Usable Host Range</td>
-          <td id="range"></td>
-        </tr>
-        <tr>
-          <td>Broadcast Address</td>
-          <td id="broadcast"></td>
-        </tr>
-        <tr>
-          <td>Total Number of Hosts</td>
-          <td id="total"></td>
-        </tr>
-        <tr>
-          <td>Number of Usable Hosts</td>
-          <td id="usable"></td>
-        </tr>
-        <tr>
-          <td>Subnet Mask</td>
-          <td id="mask"></td>
-        </tr>
-        <tr>
-          <td>Wildcard Mask</td>
-          <td id="wildcard"></td>
-        </tr>
-        <tr>
-          <td>Binary Subnet Mask</td>
-          <td id="binary"></td>
-        </tr>
-        <tr>
-          <td>CIDR Notation</td>
-          <td id="cidrOut"></td>
-        </tr>
-        <tr>
-          <td>IP Class</td>
-          <td id="classOut"></td>
-        </tr>
-        <tr>
-          <td>IP Type</td>
-          <td id="type"></td>
-        </tr>
-      </table>
-
-      <h2 class="subnet-title">Subnet List</h2>
-
-      <h3 id="subnetTitle"></h3>
-
-      <table id="subnetTable">
-        <thead>
+        <table class="result-table">
           <tr>
-            <th>Network Address</th>
-            <th>Usable Host Range</th>
-            <th>Broadcast Address</th>
+            <td>IP Address</td>
+            <td id="ipOut"></td>
           </tr>
-        </thead>
+          <tr>
+            <td>Network Address</td>
+            <td id="network"></td>
+          </tr>
+          <tr>
+            <td>Usable Host Range</td>
+            <td id="range"></td>
+          </tr>
+          <tr>
+            <td>Broadcast Address</td>
+            <td id="broadcast"></td>
+          </tr>
+          <tr>
+            <td>Total Number of Hosts</td>
+            <td id="total"></td>
+          </tr>
+          <tr>
+            <td>Number of Usable Hosts</td>
+            <td id="usable"></td>
+          </tr>
+          <tr>
+            <td>Subnet Mask</td>
+            <td id="mask"></td>
+          </tr>
+          <tr>
+            <td>Wildcard Mask</td>
+            <td id="wildcard"></td>
+          </tr>
+          <tr>
+            <td>Binary Subnet Mask</td>
+            <td id="binary"></td>
+          </tr>
+          <tr>
+            <td>CIDR Notation</td>
+            <td id="cidrOut"></td>
+          </tr>
+          <tr>
+            <td>IP Class</td>
+            <td id="classOut"></td>
+          </tr>
+          <tr>
+            <td>IP Type</td>
+            <td id="type"></td>
+          </tr>
+          <tr>
+            <td>Short</td>
+            <td id="shortIP"></td>
+          </tr>
+          <tr>
+            <td>Binary ID</td>
+            <td id="binaryID"></td>
+          </tr>
+          <tr>
+            <td>Integer ID</td>
+            <td id="integerID"></td>
+          </tr>
+          <tr>
+            <td>Hex ID</td>
+            <td id="hexID"></td>
+          </tr>
+          <tr>
+            <td>in-addr.arpa</td>
+            <td id="reverseDNS"></td>
+          </tr>
+          <tr>
+            <td>IPv4 Mapped Address</td>
+            <td id="ipv6Mapped"></td>
+          </tr>
+          <tr>
+            <td>6to4 Prefix</td>
+            <td id="sixToFour"></td>
+          </tr>
+        </table>
+      </div>
 
-        <tbody></tbody>
-      </table>
+      <div id="subnetSection">
+        <h2 class="subnet-title">Subnet List</h2>
+
+        <h3 id="subnetTitle"></h3>
+
+        <table id="subnetTable">
+          <thead>
+            <tr>
+              <th>Network Address</th>
+              <th>Usable Host Range</th>
+              <th>Broadcast Address</th>
+            </tr>
+          </thead>
+
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- SEO SECTION -->
+
+      <section class="seo-section">
+        <h2>What is CIDR?</h2>
+
+        <p>
+          CIDR (Classless Inter-Domain Routing) is a method used in IP
+          networking to allocate IP addresses and route Internet Protocol
+          packets more efficiently. Instead of the traditional class-based
+          addressing system, CIDR allows flexible division of networks using
+          prefix notation such as
+          <strong>192.168.1.0/24</strong>.
+        </p>
+
+        <p>
+          CIDR notation consists of an IP address followed by a slash and a
+          number that indicates how many bits represent the network portion of
+          the address. For example, a prefix of
+          <strong>/24</strong> means that the first 24 bits represent the
+          network while the remaining bits are available for host addresses.
+        </p>
+
+        <h2>How This CIDR Calculator Works</h2>
+
+        <p>
+          This CIDR calculator determines subnet information including network
+          address, broadcast address, usable host range, subnet mask, wildcard
+          mask and CIDR prefix length. It also identifies IP class, IP type
+          (public or private), and shows multiple representations of the IP
+          address such as binary format, hexadecimal ID, reverse DNS notation,
+          IPv4-mapped IPv6 address and 6to4 prefix.
+        </p>
+
+        <p>
+          The subnet list shows all possible networks within the selected prefix
+          and automatically highlights the subnet that contains the entered IP
+          address, making it useful for network engineers, system administrators
+          and students learning IPv4 subnetting.
+        </p>
+      </section>
+
+      <footer class="footer">
+        <p>
+          © 2026 CIDR Calculator | Developed by
+          <a href="https://udayupadhyay.in" target="_blank">Uday Upadhyay♥️</a>
+        </p>
+      </footer>
     </div>
 
     <script src="script.js"></script>

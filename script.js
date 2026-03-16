@@ -1,6 +1,5 @@
 function ipToInt(ip) {
   let p = ip.split(".").map(Number);
-
   return (
     ((p[0] << 24) >>> 0) + ((p[1] << 16) >>> 0) + ((p[2] << 8) >>> 0) + p[3]
   );
@@ -26,14 +25,32 @@ function binaryMask(mask) {
     .join(".");
 }
 
+function ipToBinary32(ip) {
+  return ip
+    .split(".")
+    .map((x) => Number(x).toString(2).padStart(8, "0"))
+    .join("");
+}
+
+function ipToHex(ip) {
+  return ip
+    .split(".")
+    .map((x) => Number(x).toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function reverseDNS(ip) {
+  return ip.split(".").reverse().join(".") + ".in-addr.arpa";
+}
+
 function ipClass(ip) {
   let first = parseInt(ip.split(".")[0]);
 
   if (first <= 127) return "A";
   if (first <= 191) return "B";
   if (first <= 223) return "C";
-
-  return "Other";
+  if (first <= 239) return "D (Multicast)";
+  return "E (Reserved)";
 }
 
 function ipType(ip) {
@@ -46,19 +63,34 @@ function ipType(ip) {
   return "Public";
 }
 
+function validIP(ip) {
+  let parts = ip.split(".");
+  if (parts.length !== 4) return false;
+
+  for (let p of parts) {
+    let n = Number(p);
+    if (isNaN(n) || n < 0 || n > 255) return false;
+  }
+
+  return true;
+}
+
 function calculate() {
   let ip = document.getElementById("ip").value.trim();
-
-  if (ip === "") ip = "192.168.1.1";
-
   let cidr = parseInt(document.getElementById("cidr").value);
+  let error = document.getElementById("error");
+
+  error.innerText = "";
+
+  if (!validIP(ip)) {
+    error.innerText = "Invalid IPv4 address. Example: 192.168.1.1";
+    return;
+  }
 
   let ipInt = ipToInt(ip);
-
   let mask = maskFromCIDR(cidr);
 
   let network = ipInt & mask;
-
   let broadcast = network | (~mask >>> 0);
 
   let first = network + 1;
@@ -81,10 +113,28 @@ function calculate() {
   document.getElementById("classOut").innerText = ipClass(ip);
   document.getElementById("type").innerText = ipType(ip);
 
-  generateSubnets(network, cidr, ip);
+  /* extra fields */
+
+  document.getElementById("shortIP").innerText = ip + " /" + cidr;
+  document.getElementById("binaryID").innerText = ipToBinary32(ip);
+  document.getElementById("integerID").innerText = ipInt;
+  document.getElementById("hexID").innerText = "0x" + ipToHex(ip);
+  document.getElementById("reverseDNS").innerText = reverseDNS(ip);
+  document.getElementById("ipv6Mapped").innerText = "::ffff:" + ip;
+  document.getElementById("sixToFour").innerText =
+    "2002:" +
+    ipToHex(ip)
+      .match(/.{1,4}/g)
+      .join(":") +
+    "::/48";
+
+  generateSubnets(network, cidr, ipInt, ip);
+
+  document.getElementById("resultSection").style.display = "block";
+  document.getElementById("subnetSection").style.display = "block";
 }
 
-function generateSubnets(network, cidr, ip) {
+function generateSubnets(network, cidr, ipInt, ip) {
   let tbody = document.querySelector("#subnetTable tbody");
   tbody.innerHTML = "";
 
@@ -102,10 +152,10 @@ function generateSubnets(network, cidr, ip) {
 
   let totalSubnets = parentSize / blockSize;
 
-  let ipParts = ip.split(".");
+  let parts = ip.split(".");
 
   document.getElementById("subnetTitle").innerText =
-    `All ${totalSubnets} of the Possible /${cidr} Networks for ${ipParts[0]}.${ipParts[1]}.*.*`;
+    `All ${totalSubnets} of the Possible /${cidr} Networks for ${parts[0]}.${parts[1]}.*.*`;
 
   for (let i = 0; i < totalSubnets; i++) {
     let net = parentNetwork + i * blockSize;
@@ -114,8 +164,12 @@ function generateSubnets(network, cidr, ip) {
     let first = net + 1;
     let last = broad - 1;
 
+    let highlight = "";
+
+    if (ipInt >= net && ipInt <= broad) highlight = "currentSubnet";
+
     let row = `
-<tr>
+<tr class="${highlight}">
 <td>${intToIp(net)}</td>
 <td>${intToIp(first)} - ${intToIp(last)}</td>
 <td>${intToIp(broad)}</td>
@@ -144,3 +198,5 @@ function populateCIDR() {
 }
 
 populateCIDR();
+
+document.getElementById("calculateBtn").addEventListener("click", calculate);
